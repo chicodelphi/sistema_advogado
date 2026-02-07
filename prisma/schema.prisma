@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CompromissoTipo {
+  AUDIENCIA
+  PRAZO
+  REUNIAO
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Advogado {
+  id           String       @id @default(uuid())
+  nome         String
+  oabNumero    String
+  oabUf        String
+  email        String       @unique
+  senhaHash    String
+  telefone     String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  processos    Processo[]
+  compromissos Compromisso[]
+}
+
+model Processo {
+  id                        String         @id @default(uuid())
+  numeroProcesso            String         @unique
+  tribunal                  String
+  classe                    String?
+  assunto                   String?
+  status                    String?
+  dataDistribuicao          DateTime?
+  ultimaMovimentacaoData    DateTime?
+  ultimaMovimentacaoDescricao String?
+  advogadoId                String
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+  advogado                  Advogado       @relation(fields: [advogadoId], references: [id])
+  partes                    Parte[]
+  movimentacoes             Movimentacao[]
+  compromissos              Compromisso[]
+}
+
+model Parte {
+  id         String   @id @default(uuid())
+  processoId String
+  nome       String
+  tipo       String
+  processo   Processo @relation(fields: [processoId], references: [id])
+}
+
+model Movimentacao {
+  id          String   @id @default(uuid())
+  processoId  String
+  data        DateTime
+  descricao   String
+  codigoEvento String?
+  criadaEm    DateTime @default(now())
+  processo    Processo @relation(fields: [processoId], references: [id])
+}
+
+model Compromisso {
+  id              String           @id @default(uuid())
+  advogadoId      String
+  processoId      String?
+  tipo            CompromissoTipo
+  titulo          String
+  descricao       String?
+  dataHoraInicio  DateTime
+  dataHoraFim     DateTime
+  local           String
+  emailNotificacao String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  advogado        Advogado         @relation(fields: [advogadoId], references: [id])
+  processo        Processo?        @relation(fields: [processoId], references: [id])
+  notificacoes    NotificacaoEmail[]
+}
+
+model NotificacaoEmail {
+  id               String      @id @default(uuid())
+  compromissoId    String
+  emailDestinatario String
+  assunto          String
+  corpo            String
+  enviadoEm        DateTime?
+  status           EmailStatus @default(PENDING)
+  createdAt        DateTime    @default(now())
+  compromisso      Compromisso @relation(fields: [compromissoId], references: [id])
+}
