@@ -1,0 +1,16 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    container_name: sistema_advogado_db
+    restart: always
+    environment:
+      POSTGRES_USER: advogado
+      POSTGRES_PASSWORD: advogado
+      POSTGRES_DB: sistema_advogado
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:
